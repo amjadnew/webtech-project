@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Malaysia Assistance Finder</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <h1>Malaysia Assistance Finder</h1>
+      <p class="subtitle">Enter your details to find assistance you may be eligible for in Malaysia.</p>
+      <div class="nav">
+        <a class="nav-link" href="about.html">About</a>
+        <a class="nav-link" href="login.html" id="navLoginLink">Login</a>
+        <button class="nav-link btn-link" type="button" id="navLogoutBtn">Logout</button>
+      </div>
+    </div>
+  </header>
+
+
+  <main class="container">
+    <section class="card">
+      <h2>Your Personal Information</h2>
+
+      <form id="eligibilityForm" class="form" autocomplete="on">
+        <div class="grid">
+          <label class="field">
+            <span>Full Name</span>
+            <input name="fullName" type="text" placeholder="e.g. Ahmad Ali" required maxlength="80" />
+          </label>
+
+          <label class="field">
+            <span>Age</span>
+            <input name="age" type="number" min="0" max="120" placeholder="e.g. 30" required />
+          </label>
+
+          <label class="field">
+            <span>Gender</span>
+            <select name="gender" required>
+              <option value="">Select</option>
+              <option value="female">Female</option>
+              <option value="male">Male</option>
+              <option value="other">Other / Prefer not to say</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>State (Malaysia)</span>
+            <select name="state" required>
+              <option value="">Select</option>
+              <option value="Selangor">Selangor</option>
+              <option value="Kuala Lumpur">Kuala Lumpur</option>
+              <option value="Johor">Johor</option>
+              <option value="Penang">Penang</option>
+              <option value="Sabah">Sabah</option>
+              <option value="Sarawak">Sarawak</option>
+              <option value="Other">Other</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Citizenship</span>
+            <select name="citizenship" required>
+              <option value="">Select</option>
+              <option value="malaysian">Malaysian</option>
+              <option value="non_malaysian">Non-Malaysian</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Household Income (RM/year)</span>
+            <input name="income" type="number" min="0" step="100" placeholder="e.g. 30000" required />
+          </label>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="toggles">
+          <label class="toggle">
+            <input id="showEligibleOnly" type="checkbox" checked />
+            <span>Show only eligible assistance</span>
+          </label>
+
+          <button id="submitBtn" class="btn" type="submit">Find Assistance</button>
+          <a class="btn" href="my_applications.html" style="display:inline-flex; text-decoration:none; align-items:center; justify-content:center;">My Applications</a>
+        </div>
+
+        <p class="hint" id="formHint" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2 id="resultsTitle">Assistance Results</h2>
+        <div class="meta" id="resultsMeta"></div>
+      </div>
+
+      <div class="toggles" style="margin: 0 0 12px;">
+        <label class="toggle">
+          <input id="showAppliedOnly" type="checkbox" />
+          <span>Show only applied</span>
+        </label>
+      </div>
+
+      <div id="loading" class="loading" hidden>
+
+        <div class="spinner" aria-hidden="true"></div>
+        <div>Calculating eligibility...</div>
+      </div>
+
+      <div id="results" class="results" aria-live="polite"></div>
+
+      <div id="emptyState" class="empty" hidden>
+        <h3>No matching assistance found</h3>
+        <p>Try changing your details or switch to “show all assistance”.</p>
+      </div>
+
+      <p class="fineprint">
+        Note: This is a demo eligibility checker with a sample dataset and simplified rules.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <small>© Malaysia Assistance Finder (Demo)</small>
+    </div>
+  </footer>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
+

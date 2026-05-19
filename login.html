@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Login - Malaysia Assistance Finder (Demo)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <h1>Malaysia Assistance Finder</h1>
+      <p class="subtitle">Login to access the assistance checker (demo).</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>Login</h2>
+
+      <form id="loginForm" class="form" autocomplete="on">
+        <div class="grid" style="grid-template-columns: 1fr;">
+          <label class="field">
+            <span>Username</span>
+            <input name="username" type="text" placeholder="e.g. user" required maxlength="40" />
+          </label>
+
+          <label class="field">
+            <span>Password</span>
+            <input name="password" type="password" placeholder="e.g. pass123" required maxlength="40" />
+          </label>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="toggles">
+          <button id="loginBtn" class="btn" type="submit">Login</button>
+          <button id="logoutPreviewBtn" class="btn" type="button" style="background: rgba(255,255,255,.0); color: var(--primary); border:1px solid var(--border);">Clear session</button>
+        </div>
+
+        <p class="hint" id="loginHint" aria-live="polite"></p>
+      </form>
+
+      <p class="fineprint" style="margin-top: 14px;">
+        Demo login (client-side only): any username + password will work.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <small>© Malaysia Assistance Finder (Demo)</small>
+    </div>
+  </footer>
+
+  <script type="module">
+    const $ = (id) => document.getElementById(id);
+
+    const loginForm = $("loginForm");
+    const loginHint = $("loginHint");
+
+    function setHint(msg) {
+      loginHint.textContent = msg || "";
+    }
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const fd = new FormData(loginForm);
+      const username = String(fd.get("username") || "").trim();
+      const password = String(fd.get("password") || "").trim();
+
+      if (!username || !password) {
+        setHint("Please enter username and password.");
+        return;
+      }
+
+      // Demo-only auth
+      localStorage.setItem("maf_loggedIn", "true");
+      localStorage.setItem("maf_username", username);
+
+      window.location.href = "index.html";
+    });
+
+    $("logoutPreviewBtn").addEventListener("click", () => {
+      localStorage.removeItem("maf_loggedIn");
+      localStorage.removeItem("maf_username");
+      setHint("Session cleared. You can login again.");
+    });
+  </script>
+</body>
+</html>
+

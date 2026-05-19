@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My Applications - Malaysia Assistance Finder</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <h1>Malaysia Assistance Finder</h1>
+      <p class="subtitle">Your profile summary and your applied assistance checklist.</p>
+      <div class="nav">
+        <a class="nav-link" href="index.html">Back to Results</a>
+        <button class="nav-link btn-link" type="button" id="navLogoutBtn">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>Your Details (from last check)</h2>
+      <div id="profileBox" class="desc" style="line-height:1.55;">
+        Loading your saved details...
+      </div>
+
+      <div class="divider"></div>
+
+      <h2>Assistance Checklist</h2>
+      <p class="desc" style="margin-top:0; max-width: 80ch;">
+        Your already-applied programs are shown here (saved on this device).
+      </p>
+
+      <div id="loading" class="loading">
+        <div class="spinner" aria-hidden="true"></div>
+        <div>Loading assistance list...</div>
+      </div>
+
+
+      <div id="results" class="results" aria-live="polite" hidden></div>
+
+      <div id="emptyState" class="empty" hidden>
+        <h3>No assistance applied yet</h3>
+        <p>Go to Results, tick the programs you applied for, then come back.</p>
+      </div>
+
+
+      <p class="fineprint">
+        Note: This is a client-side demo; data is stored using localStorage.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <small>© Malaysia Assistance Finder (Demo)</small>
+    </div>
+  </footer>
+
+  <script type="module">
+    const $ = (id) => document.getElementById(id);
+
+    const DATA = [
+      {
+        id: "str",
+        name: "Sumbangan Tunai Rahmah (STR) – Cash Assistance",
+        url: "https://www.manfaat.mof.gov.my/",
+        states: ["All"],
+        tags: ["Cash", "B40", "Nationwide"],
+        description: "Cash assistance (STR).",
+      },
+      {
+        id: "sara",
+        name: "Sumbangan Asas Rahmah (SARA) – Grocery / Basic Necessities",
+        url: "https://www.sara.gov.my/",
+        states: ["All"],
+        tags: ["Basic Needs", "SARA", "Nationwide"],
+        description: "Grocery/basic necessities assistance (SARA).",
+      },
+      {
+        id: "ekasih",
+        name: "eKasih – Poverty Aid Registration System",
+        url: "https://www.ekasih.icu.gov.my/",
+        states: ["All"],
+        tags: ["Registration", "Poverty Aid", "All ages"],
+        description: "eKasih registration.",
+      },
+      {
+        id: "perkeso_sip",
+        name: "PERKESO SIP – Employment Insurance System (Unemployment Assistance)",
+        url: "https://www.eiscentre.perkeso.gov.my/",
+        states: ["All"],
+        tags: ["Employment", "Unemployment", "Nationwide"],
+        description: "Unemployment assistance (PERKESO SIP).",
+      },
+      {
+        id: "jkm_ebantuan",
+        name: "JKM eBantuan – Welfare Financial Aid",
+        url: "https://www.ebantuanjkm.jkm.gov.my/",
+        states: ["All"],
+        tags: ["Welfare", "Financial Aid", "Nationwide"],
+        description: "Welfare financial aid (JKM eBantuan).",
+      },
+      {
+        id: "bantuan_warga_emas",
+        name: "Bantuan Warga Emas – Elderly Monthly Support",
+        url: "https://www.jkm.gov.my/",
+        states: ["All"],
+        tags: ["Elderly", "Monthly Support", "Nationwide"],
+        description: "Monthly support for elderly (60+).",
+      },
+      {
+        id: "bkk",
+        name: "Bantuan Kanak-Kanak (BKK) – Child Assistance",
+        url: "https://www.jkm.gov.my/",
+        states: ["All"],
+        tags: ["Children", "Family", "Nationwide"],
+        description: "Child assistance (BKK).",
+      },
+      {
+        id: "oku",
+        name: "Skim Bantuan OKU – Disabled Persons Allowance",
+        url: "https://www.jkm.gov.my/",
+        states: ["All"],
+        tags: ["Disability", "Allowance", "All ages"],
+        description: "Allowance for registered OKU.",
+      },
+      {
+        id: "mysalam",
+        name: "MySalam – Health Protection Scheme",
+        url: "https://www.mysalam.com.my/",
+        states: ["All"],
+        tags: ["Health", "Protection", "Nationwide"],
+        description: "Health protection scheme.",
+      },
+      {
+        id: "madani_clinic",
+        name: "Skim Perubatan MADANI – Free Clinic Treatment",
+        url: "https://www.protecthealth.com.my/",
+        states: ["All"],
+        tags: ["Health", "Clinic", "B40"],
+        description: "Free clinic treatment (MADANI).",
+      },
+      {
+        id: "i_suri",
+        name: "i-Suri KWSP – EPF Incentives for Housewives / Informal Workers",
+        url: "https://www.kwsp.gov.my/",
+        states: ["All"],
+        tags: ["EPF", "Women", "Housewives"],
+        description: "EPF incentives.",
+      },
+      {
+        id: "ptptn",
+        name: "PTPTN – Education Loan",
+        url: "https://www.ptptn.gov.my/",
+        states: ["All"],
+        tags: ["Education", "Loan", "Nationwide"],
+        description: "Education loan.",
+      },
+      {
+        id: "rmr",
+        name: "Rumah Mesra Rakyat (RMR) – Affordable Housing Assistance",
+        url: "https://www.rmr.spnbonline.com.my/",
+        states: ["All"],
+        tags: ["Housing", "Affordable", "RMR"],
+        description: "Affordable housing assistance.",
+      },
+      {
+        id: "prr",
+        name: "Program Residensi Rakyat (PRR) – Affordable Housing Program",
+        url: "https://www.teduh.kpkt.gov.my/",
+        states: ["All"],
+        tags: ["Housing", "PRR", "Nationwide"],
+        description: "Affordable housing program.",
+      },
+      {
+        id: "tekun",
+        name: "TEKUN Nasional – Small Business Financing",
+        url: "https://www.tekun.gov.my/",
+        states: ["All"],
+        tags: ["Business", "Financing", "TEKUN"],
+        description: "Small business financing.",
+      },
+      {
+        id: "yp_pahang",
+        name: "Yayasan Pahang Assistance – Scholarship & Student Aid",
+        url: "https://www.yp.org.my/",
+        states: ["Other"],
+        tags: ["Education", "Scholarship", "Pahang"],
+        description: "Scholarship & student aid.",
+      },
+      {
+        id: "yayasan_sarawak",
+        name: "Yayasan Sarawak – Education Aid & Scholarships",
+        url: "https://www.yayasansarawak.org.my/",
+        states: ["Sarawak"],
+        tags: ["Education", "Scholarship", "Sarawak"],
+        description: "Education aid & scholarships.",
+      },
+      {
+        id: "maiwp",
+        name: "MAIWP Zakat Assistance – Zakat & Welfare Aid",
+        url: "https://www.maiwp.gov.my/",
+        states: ["Kuala Lumpur"],
+        tags: ["Zakat", "Welfare", "KL/Putrajaya/Labuan"],
+        description: "Zakat assistance.",
+      },
+      {
+        id: "lzs",
+        name: "Lembaga Zakat Selangor (LZS) – Financial & Emergency Zakat Aid",
+        url: "https://www.zakatselangor.com.my/",
+        states: ["Selangor"],
+        tags: ["Zakat", "Emergency", "Selangor"],
+        description: "Zakat aid.",
+      },
+      {
+        id: "zakat_kedah",
+        name: "Lembaga Zakat Kedah – Welfare & Education Aid",
+        url: "https://www.zakatkedah.com.my/",
+        states: ["Other"],
+        tags: ["Zakat", "Kedah", "Welfare"],
+        description: "Zakat aid (Kedah).",
+      },
+      {
+        id: "tbs_sarawak",
+        name: "Tabung Baitulmal Sarawak – Welfare & Educational Support",
+        url: "https://www.tbs.org.my/",
+        states: ["Sarawak"],
+        tags: ["Zakat", "Baitulmal", "Sarawak"],
+        description: "Welfare & educational support.",
+      },
+      {
+        id: "lesen_memandu_keluarga_malaysia",
+        name: "Bantuan Lesen Memandu Keluarga Malaysia – Driving License Assistance",
+        url: "https://www.jpj.gov.my/",
+        states: ["All"],
+        tags: ["Driving License", "Youth", "B40"],
+        description: "Driving license assistance.",
+      },
+    ];
+
+    const escapeHtml = (value) => {
+      const div = document.createElement("div");
+      div.textContent = String(value ?? "");
+      return div.innerHTML;
+    };
+
+    const getAppliedSet = () => {
+      try {
+        const raw = localStorage.getItem("maf_applied_assistance");
+        if (!raw) return new Set();
+        const arr = JSON.parse(raw);
+        if (!Array.isArray(arr)) return new Set();
+        return new Set(arr);
+      } catch {
+        return new Set();
+      }
+    };
+
+    const setAppliedSet = (set) => {
+      try {
+        localStorage.setItem("maf_applied_assistance", JSON.stringify(Array.from(set)));
+      } catch {}
+    };
+
+    const getSavedProfile = () => {
+
+      try {
+        const raw = localStorage.getItem("maf_last_profile");
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch {
+        return null;
+      }
+    };
+
+    const requireLogin = () => {
+      const isLoggedIn = localStorage.getItem("maf_loggedIn") === "true";
+      if (!isLoggedIn) window.location.href = "login.html";
+    };
+
+    window.addEventListener("DOMContentLoaded", () => {
+      requireLogin();
+
+      const navLogoutBtn = $("navLogoutBtn");
+      if (navLogoutBtn) {
+        navLogoutBtn.addEventListener("click", () => {
+          localStorage.removeItem("maf_loggedIn");
+          localStorage.removeItem("maf_username");
+          window.location.href = "login.html";
+        });
+      }
+
+      // profile
+      const profile = getSavedProfile();
+      const profileBox = $("profileBox");
+      if (!profile) {
+        profileBox.innerHTML = `
+          <div><b>No saved profile yet.</b></div>
+          <div style="margin-top:6px;">Go to <a href="index.html">Results</a>, fill your details, then come back.</div>
+        `;
+      } else {
+        profileBox.innerHTML = `
+          <div><b>Name:</b> ${escapeHtml(profile.fullName || "-")}</div>
+          <div><b>Age:</b> ${escapeHtml(profile.age ?? "-")}</div>
+          <div><b>Gender:</b> ${escapeHtml(profile.gender || "-")}</div>
+          <div><b>State:</b> ${escapeHtml(profile.state || "-")}</div>
+          <div><b>Citizenship:</b> ${escapeHtml(profile.citizenship || "-")}</div>
+          <div><b>Household Income:</b> ${escapeHtml(profile.income != null ? `RM ${profile.income}/year` : "-")}</div>
+        `;
+      }
+
+      const loading = $("loading");
+      const resultsEl = $("results");
+      const emptyEl = $("emptyState");
+
+      loading.hidden = false;
+      resultsEl.hidden = true;
+      emptyEl.hidden = true;
+
+      const applied = getAppliedSet();
+
+      if (!Array.isArray(DATA) || DATA.length === 0) {
+        emptyEl.hidden = false;
+        loading.hidden = true;
+        return;
+      }
+
+      const appliedPrograms = DATA.filter((p) => applied.has(p.id));
+
+      resultsEl.innerHTML = "";
+
+      if (appliedPrograms.length === 0) {
+        emptyEl.hidden = false;
+        loading.hidden = true;
+        resultsEl.hidden = true;
+        return;
+      }
+
+      for (const p of appliedPrograms) {
+        const card = document.createElement("div");
+        card.className = "assistance";
+
+        card.innerHTML = `
+          <div class="badges">
+            <span class="badge ok">Applied</span>
+            ${p.tags
+              .slice(0, 3)
+              .map((t) => `<span class="badge">${escapeHtml(t)}</span>`)
+              .join("")}
+          </div>
+
+          <h3>${escapeHtml(p.name)}</h3>
+          <p class="desc">${escapeHtml(p.description)}</p>
+          <a href="${escapeHtml(p.url)}" target="_blank" rel="noopener">View details →</a>
+        `;
+
+        resultsEl.appendChild(card);
+      }
+
+      loading.hidden = true;
+      emptyEl.hidden = true;
+      resultsEl.hidden = false;
+
+    });
+  </script>
+</body>
+</html>
+
